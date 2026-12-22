@@ -1,0 +1,104 @@
+schema: 1
+revision: 1
+based_on:
+  revision: null
+  ref: ''
+provenance:
+  source: architecture-bootstrap
+  work_item_id: TESTING-22DEC-EXPENSES-CHORE-002
+  run_id: run_acf850cf4ef1
+  ref: run:run_acf850cf4ef1
+nodes:
+- id: component:expenses-api
+  name: Expenses API
+  kind: api_service
+  layer: ''
+  repo: conn-github-e66bab8f366f4c2c9451b27d966c4b35
+  directory: apps/api
+  owner: ''
+  tech:
+    framework: NestJS
+    language: TypeScript
+    package_manager: pnpm
+    testing_tool_unit: Jest
+  responsibility: Serves expense, category, budget and report operations to clients and owns all writes
+    to the expense data.
+  serves: []
+  rule: Only the Expenses API reads and writes the Relational Database.
+  adrs:
+  - ADR-0002
+  status: existing
+  external: false
+- id: component:relational-database
+  name: Relational Database
+  kind: infrastructure
+  layer: ''
+  repo: conn-github-e66bab8f366f4c2c9451b27d966c4b35
+  directory: ''
+  owner: ''
+  tech:
+    managed_service: PostgreSQL
+  responsibility: Stores users, expenses, categories and budgets; runs on PostgreSQL.
+  serves: []
+  rule: Expense data is persisted in PostgreSQL, accessed only by the Expenses API.
+  adrs:
+  - ADR-0003
+  status: existing
+  external: false
+- id: component:web-app
+  name: Web App
+  kind: web_ui
+  layer: ''
+  repo: conn-github-e66bab8f366f4c2c9451b27d966c4b35
+  directory: apps/web
+  owner: ''
+  tech:
+    framework: React
+    language: TypeScript
+    package_manager: pnpm
+    styling: Tailwind CSS
+    testing_tool_e2e: Playwright
+    testing_tool_unit: Vitest
+  responsibility: Browser UI where people record, categorise and review their expenses, budgets and reports.
+  serves: []
+  rule: The Web App reaches expense data only through the Expenses API.
+  adrs:
+  - ADR-0001
+  status: existing
+  external: false
+edges:
+- id: component:expenses-api>component:relational-database
+  from: component:expenses-api
+  to: component:relational-database
+  kind: sync
+  protocol: ''
+  direction: forward
+  label: SQL
+  status: planned
+  adrs:
+  - ADR-0002
+  - ADR-0003
+- id: component:web-app>component:expenses-api
+  from: component:web-app
+  to: component:expenses-api
+  kind: sync
+  protocol: http
+  direction: forward
+  label: HTTPS/JSON
+  status: planned
+  adrs:
+  - ADR-0001
+  - ADR-0002
+boundaries: []
+history:
+- revision: 1
+  based_on:
+    revision: null
+    ref: ''
+  source: architecture-bootstrap
+  work_item_id: TESTING-22DEC-EXPENSES-CHORE-002
+  run_id: run_acf850cf4ef1
+  ref: run:run_acf850cf4ef1
+  at: '2026-12-22T02:57:26.529944+00:00'
+  by: usr_664163e8e635
+  summary: First version
